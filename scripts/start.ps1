@@ -1,6 +1,6 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
-  Parkix — one-command local stack for Windows.
+  Parkix - one-command local stack for Windows.
 
   What it does:
     1. Checks for Docker Desktop (installs it via winget if missing).
@@ -87,7 +87,7 @@ function Wait-DockerEngine {
 }
 
 Write-Host "==============================================" -ForegroundColor DarkCyan
-Write-Host "  PARKIX — Smart Parking Management System" -ForegroundColor White
+Write-Host "  PARKIX - Smart Parking Management System" -ForegroundColor White
 Write-Host "  Local one-command stack (frontend + API + MySQL)" -ForegroundColor Gray
 Write-Host "==============================================" -ForegroundColor DarkCyan
 
