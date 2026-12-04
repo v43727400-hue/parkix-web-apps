@@ -14,13 +14,85 @@ parking sensors and a centralized MySQL database.
 
 ---
 
+## One-command setup on a friend's computer (from GitHub)
+
+Docker Desktop is the only runtime requirement. On Windows the script installs Docker
+Desktop automatically with `winget` when it is missing; **you do not need to install
+Node.js or MySQL manually**. If the first run asks for a Windows restart, restart and run
+the same script again.
+
+### Windows
+
+```powershell
+git clone https://github.com/v43727400-hue/parkix-web-apps.git
+cd parkix-web-apps
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
+```
+
+The whole thing as a single command:
+
+```powershell
+git clone https://github.com/v43727400-hue/parkix-web-apps.git; cd parkix-web-apps; powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
+```
+
+### macOS / Linux
+
+```bash
+git clone https://github.com/v43727400-hue/parkix-web-apps.git && cd parkix-web-apps && bash scripts/start.sh
+```
+
+### What the script does
+
+1. Verifies or installs Docker Desktop.
+2. Builds the React dashboard, the Express API.
+3. Starts MySQL 8.4 and **automatically creates the `parkix_db` database**.
+4. Imports `database/schema.sql` (9 tables) and `database/seed.sql` (demo data).
+5. Starts the API, waits for health checks and opens the application.
+
+| Service | Local address | Notes |
+| ------- | ------------- | ----- |
+| Dashboard | `http://localhost:8080` | Login below |
+| API health | `http://localhost:4000/api/health` | Express |
+| MySQL | `127.0.0.1:3307` | DB `parkix_db`, user `parkix_app`, password `parkix_demo_password` |
+
+Useful commands:
+
+```bash
+docker compose ps                 # container status
+docker compose logs -f api        # API logs
+docker compose down               # stop everything
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1 -ResetData   # reload DB seed
+```
+
+> **Database + UI note:** the dashboard ships with its clearly labelled simulation
+> dataset so it is interactive without hardware. The Docker stack still starts and seeds
+> MySQL and the Express API so the backend is ready for integration. The local API is
+> documented below. For production use, change the demo passwords/secrets in
+> `docker-compose.yml`.
+
+### Without Docker (frontend-only demo)
+
+If Docker cannot be installed, Node.js 20+ is enough to run the dashboard in simulation
+mode:
+
+```powershell
+git clone https://github.com/v43727400-hue/parkix-web-apps.git
+cd parkix-web-apps
+npm install
+npm run dev
+```
+
+The development URL is `http://localhost:5173`. This path does not start MySQL.
+
+---
+
 ## Demo access
 
-| Field    | Value              |
-| -------- | ------------------ |
-| URL      | `http://localhost:5173/login` |
-| Email    | `admin@parkix.id`  |
-| Password | `admin123`         |
+| Field    | Docker setup | Local development |
+| -------- | ------------ | ----------------- |
+| URL      | `http://localhost:8080` | `http://localhost:5173/login` |
+| Email    | `admin@parkix.id` | `admin@parkix.id` |
+| Password | `admin123` | `admin123` |
 
 Demo data is stored in `localStorage`. You can restore it from
 **Settings → Demo data → Reset demo dataset**.
@@ -119,6 +191,12 @@ parkix-web-app/
 ├─ database/
 │  ├─ schema.sql           9 required tables + reporting views
 │  └─ seed.sql             Demo administrator, cameras, sensors, bays, vehicles, sessions
+├─ scripts/
+│  ├─ start.ps1            One-command Windows setup (Docker auto-install + DB seed)
+│  └─ start.sh             One-command macOS/Linux setup
+├─ docker/nginx.conf       SPA fallback + /api reverse proxy
+├─ docker-compose.yml      MySQL + Express API + Nginx-served frontend
+├─ Dockerfile              Multi-stage React production build
 ├─ .env.example
 ├─ tailwind.config.js
 └─ package.json
@@ -158,7 +236,7 @@ VITE_API_BASE_URL=http://localhost:4000/api
 
 ---
 
-## Run the local backend (optional)
+## Manual backend setup (without Docker)
 
 ### 1. MySQL schema and demo data
 
