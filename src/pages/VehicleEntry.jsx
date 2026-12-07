@@ -25,6 +25,9 @@ import {
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import CameraFeed from '../components/CameraFeed';
+import LiveCameraPanel from '../components/LiveCameraPanel';
+import CapturedImage from '../components/CapturedImage';
+import CameraSourceSwitch from '../components/CameraSourceSwitch';
 import LicensePlateDisplay from '../components/LicensePlateDisplay';
 import PlateInput from '../components/PlateInput';
 import StatusBadge from '../components/StatusBadge';
@@ -69,6 +72,8 @@ export default function VehicleEntry() {
   const entryCameras = cameraSeed.filter((camera) => camera.id.startsWith('CAM-ENTRY'));
   const [cameraId, setCameraId] = useState(entryCameras[0].id);
   const camera = entryCameras.find((item) => item.id === cameraId) || entryCameras[0];
+  const [cameraSource, setCameraSource] = useState('simulation');
+  const [capturedFrame, setCapturedFrame] = useState(null);
   const [preset, setPreset] = useState('registered');
   const [phase, setPhase] = useState('idle');
   const [scanStep, setScanStep] = useState(0);
@@ -162,13 +167,14 @@ export default function VehicleEntry() {
     },
   ];
 
-  const runScan = async () => {
-    if (phase === 'scanning') return;
+  const runScan = async (frame = null) => {
+    if (phase === 'scanning' || phase === 'submitted') return;
     scanToken.current += 1;
     const token = scanToken.current;
     setPhase('scanning');
     setScanStep(0);
     setResult(null);
+    setCapturedFrame(frame ? { src: frame, timestamp: new Date().toISOString() } : null);
     setSubmitted(null);
     setSubmitError('');
     setReviewConfirmed(false);
@@ -191,7 +197,7 @@ export default function VehicleEntry() {
       setScanStep(10);
       addAlprLog({
         ...captured,
-        note: `${captured.note} · Entry workflow simulation`,
+        note: `${captured.note} · ${frame ? 'device camera frame · ' : ''}entry workflow simulation`,
       });
       const match = vehicles.find((vehicle) => vehicle.plate === captured.plate);
       if (match) {
@@ -204,7 +210,7 @@ export default function VehicleEntry() {
       const validNow = validatePlate(captured.plate).valid;
       pushToast(
         validNow
-          ? `${captured.plate} recognized with ${captured.confidence.toFixed(1)}% confidence.`
+          ? `${captured.plate} recognized with ${captured.confidence.toFixed(1)}% confidence${frame ? ' from the device camera' : ''}.`
           : 'Recognition failed format validation. Manual correction is required.',
         validNow ? 'success' : 'warning',
         validNow ? 'ALPR simulation complete' : 'Manual review required',
@@ -248,6 +254,7 @@ export default function VehicleEntry() {
     setPhase('idle');
     setScanStep(0);
     setResult(null);
+    setCapturedFrame(null);
     setPlate('');
     setOwner('');
     setVehicleType('SUV');
@@ -315,16 +322,40 @@ export default function VehicleEntry() {
               </div>
             </div>
             <div className="p-4">
-              <CameraFeed
-                plate={result?.plate || ''}
-                cameraId={camera.id}
-                cameraName={`${camera.name} · ${camera.location}`}
-                status={camera.status}
-                timestamp={result?.timestamp || new Date()}
-                detecting={phase === 'scanning' || Boolean(result)}
-                confidence={result?.confidence}
-                direction="entry"
-              />
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <CameraSourceSwitch
+                  mode={cameraSource}
+                  onChange={(mode) => {
+                    if (phase === 'scanning') return;
+                    setCameraSource(mode);
+                    if (mode === 'simulation') setCapturedFrame(null);
+                  }}
+                  disabled={phase === 'scanning'}
+                />
+                <span className="flex items-center gap-1 text-[8.5px] font-medium text-slate-400">
+                  <ShieldCheck size={10} className="text-park-600" />
+                  {cameraSource === 'device' ? 'Browser permission required' : 'No camera permission needed'}
+                </span>
+              </div>
+
+              {cameraSource === 'device' ? (
+                <LiveCameraPanel
+                  disabled={phase === 'scanning' || phase === 'submitted'}
+                  captureLabel={phase === 'scanning' ? 'Processing…' : 'Capture & recognize'}
+                  onCapture={(frame) => runScan(frame)}
+                />
+              ) : (
+                <CameraFeed
+                  plate={result?.plate || ''}
+                  cameraId={camera.id}
+                  cameraName={`${camera.name} · ${camera.location}`}
+                  status={camera.status}
+                  timestamp={result?.timestamp || new Date()}
+                  detecting={phase === 'scanning' || Boolean(result)}
+                  confidence={result?.confidence}
+                  direction="entry"
+                />
+              )}
               <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <label className="mb-1 flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400" htmlFor="scan-preset">
@@ -347,11 +378,15 @@ export default function VehicleEntry() {
                     <RotateCcw size={14} />
                     Start new entry
                   </button>
-                ) : (
-                  <button type="button" className="btn-primary" onClick={runScan} disabled={phase === 'scanning'}>
+                ) : cameraSource === 'simulation' ? (
+                  <button type="button" className="btn-primary" onClick={() => runScan()} disabled={phase === 'scanning'}>
                     {phase === 'scanning' ? <Loader2 size={15} className="animate-spin" /> : <ScanLine size={15} />}
                     {phase === 'scanning' ? 'Processing local pipeline…' : 'Capture & recognize'}
                   </button>
+                ) : (
+                  <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[9.5px] font-medium text-slate-500">
+                    Use the device camera capture button above
+                  </span>
                 )}
               </div>
             </div>
@@ -510,16 +545,29 @@ export default function VehicleEntry() {
                   <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <p className="mb-1 text-[8px] font-bold uppercase tracking-wider text-slate-400">Original capture</p>
-                        <CameraFeed
-                          plate={result.plate}
-                          cameraId={camera.id}
-                          cameraName={camera.name}
-                          timestamp={result.timestamp}
-                          compact
-                          aspect="aspect-[4/3]"
-                          className="rounded-md"
-                        />
+                        <p className="mb-1 text-[8px] font-bold uppercase tracking-wider text-slate-400">
+                          {capturedFrame ? 'Device capture' : 'Original capture'}
+                        </p>
+                        {capturedFrame ? (
+                          <CapturedImage
+                            src={capturedFrame.src}
+                            timestamp={capturedFrame.timestamp}
+                            cameraName="Device camera frame"
+                            compact
+                            aspect="aspect-[4/3]"
+                            className="rounded-md"
+                          />
+                        ) : (
+                          <CameraFeed
+                            plate={result.plate}
+                            cameraId={camera.id}
+                            cameraName={camera.name}
+                            timestamp={result.timestamp}
+                            compact
+                            aspect="aspect-[4/3]"
+                            className="rounded-md"
+                          />
+                        )}
                       </div>
                       <div>
                         <p className="mb-1 text-[8px] font-bold uppercase tracking-wider text-slate-400">YOLOv8n crop</p>

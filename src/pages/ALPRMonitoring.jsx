@@ -28,6 +28,9 @@ import {
 import PageHeader from '../components/PageHeader';
 import ChartCard from '../components/ChartCard';
 import CameraFeed from '../components/CameraFeed';
+import LiveCameraPanel from '../components/LiveCameraPanel';
+import CapturedImage from '../components/CapturedImage';
+import CameraSourceSwitch from '../components/CameraSourceSwitch';
 import LicensePlateDisplay from '../components/LicensePlateDisplay';
 import PlateInput from '../components/PlateInput';
 import StatusBadge from '../components/StatusBadge';
@@ -115,6 +118,8 @@ export default function ALPRMonitoring() {
   const threshold = settings?.alpr?.confidenceThreshold ?? 85;
 
   const [cameraId, setCameraId] = useState(alprLogs[0]?.cameraId || 'CAM-ENTRY-01');
+  const [cameraSource, setCameraSource] = useState('simulation');
+  const [capturedFrame, setCapturedFrame] = useState(null);
   const [preset, setPreset] = useState('random');
   const [scanning, setScanning] = useState(false);
   const [scanStage, setScanStage] = useState(0);
@@ -193,13 +198,14 @@ export default function ALPRMonitoring() {
 
   const validation = validatePlate(manualPlate);
 
-  const runScan = async () => {
+  const runScan = async (frame = null) => {
     if (scanning) return;
     scanToken.current += 1;
     const token = scanToken.current;
     setScanning(true);
     setScanStage(1);
     setScanResult(null);
+    setCapturedFrame(frame ? { src: frame, timestamp: new Date().toISOString() } : null);
     setVerifyError('');
     try {
       await wait(260);
@@ -218,10 +224,13 @@ export default function ALPRMonitoring() {
       setFocusId(captured.id);
       setScanning(false);
       setScanStage(4);
-      addAlprLog({ ...captured, note: `${captured.note} · ALPR console simulation` });
+      addAlprLog({
+        ...captured,
+        note: `${captured.note} · ${frame ? 'device camera frame · ' : ''}ALPR console simulation`,
+      });
       pushToast(
         captured.valid
-          ? `${captured.plate} recognized · ${captured.confidence.toFixed(1)}% confidence.`
+          ? `${captured.plate} recognized · ${captured.confidence.toFixed(1)}% confidence${frame ? ' from device camera' : ''}.`
           : 'Format validation failed. Correct the plate before verifying.',
         captured.valid ? 'success' : 'warning',
         captured.valid ? 'Simulated recognition' : 'Manual review required',
@@ -438,8 +447,8 @@ export default function ALPRMonitoring() {
           <div>
             <p className="text-[11px] font-bold text-amber-900">Simulation mode active</p>
             <p className="mt-0.5 text-[10px] leading-relaxed text-amber-800/80">
-              These recognition results are fabricated for UI testing. No YOLOv8n detection or EasyOCR inference is
-              executed in your browser. Connect the local Python service to switch to real hardware processing.
+              Recognition output remains simulated for UI testing. Device camera access is real and browser-native:
+              webcam or USB frames are captured locally and never uploaded by this dashboard.
             </p>
           </div>
         </div>
@@ -491,6 +500,7 @@ export default function ALPRMonitoring() {
                   onChange={(event) => {
                     setCameraId(event.target.value);
                     setScanResult(null);
+                    setCapturedFrame(null);
                     setScanStage(0);
                   }}
                   className="select h-8 w-[210px] pl-7 pr-8 text-[10px] font-semibold"
@@ -506,16 +516,40 @@ export default function ALPRMonitoring() {
               </div>
             </div>
             <div className="p-4">
-              <CameraFeed
-                plate={activeLog?.plate || ''}
-                cameraId={camera.id}
-                cameraName={`${camera.name} · ${camera.location}`}
-                status={camera.status}
-                timestamp={activeLog?.timestamp || new Date()}
-                detecting={scanning || Boolean(activeLog)}
-                confidence={activeLog?.confidence}
-                direction={camera.id === 'CAM-EXIT-01' ? 'exit' : 'entry'}
-              />
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <CameraSourceSwitch
+                  mode={cameraSource}
+                  onChange={(mode) => {
+                    if (scanning) return;
+                    setCameraSource(mode);
+                    if (mode === 'simulation') setCapturedFrame(null);
+                  }}
+                  disabled={scanning}
+                />
+                <span className="flex items-center gap-1 text-[8.5px] font-medium text-slate-400">
+                  <ShieldCheck size={10} className="text-park-600" />
+                  {cameraSource === 'device' ? 'Browser permission required' : 'No camera permission needed'}
+                </span>
+              </div>
+
+              {cameraSource === 'device' ? (
+                <LiveCameraPanel
+                  disabled={scanning}
+                  captureLabel={scanning ? 'Processing…' : 'Capture & recognize'}
+                  onCapture={(frame) => runScan(frame)}
+                />
+              ) : (
+                <CameraFeed
+                  plate={activeLog?.plate || ''}
+                  cameraId={camera.id}
+                  cameraName={`${camera.name} · ${camera.location}`}
+                  status={camera.status}
+                  timestamp={activeLog?.timestamp || new Date()}
+                  detecting={scanning || Boolean(activeLog)}
+                  confidence={activeLog?.confidence}
+                  direction={camera.id === 'CAM-EXIT-01' ? 'exit' : 'entry'}
+                />
+              )}
               <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <label htmlFor="alpr-preset" className="mb-1 flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400">
@@ -533,10 +567,16 @@ export default function ALPRMonitoring() {
                     ))}
                   </select>
                 </div>
-                <button type="button" className="btn-primary" onClick={runScan} disabled={scanning}>
-                  {scanning ? <Loader2 size={15} className="animate-spin" /> : <ScanLine size={15} />}
-                  {scanning ? 'Running simulated pipeline…' : 'Capture & recognize'}
-                </button>
+                {cameraSource === 'simulation' ? (
+                  <button type="button" className="btn-primary" onClick={() => runScan()} disabled={scanning}>
+                    {scanning ? <Loader2 size={15} className="animate-spin" /> : <ScanLine size={15} />}
+                    {scanning ? 'Running simulated pipeline…' : 'Capture & recognize'}
+                  </button>
+                ) : (
+                  <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[9.5px] font-medium text-slate-500">
+                    Use the device camera capture button above
+                  </span>
+                )}
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {[
@@ -557,9 +597,9 @@ export default function ALPRMonitoring() {
             </div>
             <div className="flex flex-col gap-1 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-center gap-1 text-[9px] text-slate-400">
-                <Info size={10} /> Output labelled as simulation; no hardware inference executed.
+                <Info size={10} /> Recognition is simulated; device camera frames stay local.
               </p>
-              <span className="font-mono text-[8.5px] text-slate-400">THRESHOLD {threshold}% · JPEG 1080p · 30 FPS</span>
+              <span className="font-mono text-[8.5px] text-slate-400">THRESHOLD {threshold}% · BP ONLY · LOCAL FRAME</span>
             </div>
           </section>
 
@@ -637,17 +677,28 @@ export default function ALPRMonitoring() {
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <div>
                       <p className="mb-1 flex items-center gap-1 text-[8px] font-bold uppercase tracking-wider text-slate-400">
-                        <ImageIcon size={9} /> Original frame
+                        <ImageIcon size={9} /> {capturedFrame ? 'Device capture' : 'Original frame'}
                       </p>
-                      <CameraFeed
-                        plate={activeLog.plate}
-                        cameraId={activeLog.cameraId}
-                        cameraName={activeLog.cameraName || camera.name}
-                        timestamp={activeLog.timestamp}
-                        compact
-                        aspect="aspect-[4/3]"
-                        className="rounded-md"
-                      />
+                      {capturedFrame ? (
+                        <CapturedImage
+                          src={capturedFrame.src}
+                          timestamp={capturedFrame.timestamp}
+                          cameraName="Device camera frame"
+                          compact
+                          aspect="aspect-[4/3]"
+                          className="rounded-md"
+                        />
+                      ) : (
+                        <CameraFeed
+                          plate={activeLog.plate}
+                          cameraId={activeLog.cameraId}
+                          cameraName={activeLog.cameraName || camera.name}
+                          timestamp={activeLog.timestamp}
+                          compact
+                          aspect="aspect-[4/3]"
+                          className="rounded-md"
+                        />
+                      )}
                     </div>
                     <div>
                       <p className="mb-1 flex items-center gap-1 text-[8px] font-bold uppercase tracking-wider text-slate-400">
@@ -664,8 +715,8 @@ export default function ALPRMonitoring() {
                   <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg bg-slate-50 p-2.5">
                     {[
                       ['Camera', activeLog.cameraId],
+                      ['Frame source', capturedFrame ? 'Device webcam / USB' : 'Simulated feed'],
                       ['Captured at', `${formatTime(activeLog.timestamp)} WIB`],
-                      ['Direction', activeLog.direction === 'exit' ? 'Exit lane' : 'Entry lane'],
                       ['Processing', `${activeLog.processingMs} ms`],
                     ].map(([label, value]) => (
                       <div key={label}>

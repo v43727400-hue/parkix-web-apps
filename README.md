@@ -106,9 +106,9 @@ Demo data is stored in `localStorage`. You can restore it from
 | **Login** | Email/password authentication, show/hide password, remember me, forgot-password demo, protected routes, hashed demo password |
 | **Dashboard** | 6 live statistic cards, occupancy donut, vehicle-activity charts (today / 7 days / 30 days), recent movements, ALPR live card, laptop service health, interactive slot map |
 | **Parking slots** | 24 bays across zones A/B/C, status colours, search, zone/status/sensor filters, sensor sync, slot detail modal, maintenance mode, reservation and exit shortcuts |
-| **ALPR console** | Simulated camera capture, YOLOv8n/EasyOCR pipeline view, confidence gauge, original + cropped plate, validation result, history table, manual correction, verify/reject, clear simulation labelling |
-| **Vehicle entry** | 10-step laptop pipeline, registered/unregistered vehicle handling, active-session conflict detection, auto slot assignment, confidence policy, ledger entry, gate receipt |
-| **Vehicle exit** | Active-session matching, live duration, fee calculation, unmatched-exit warning, manual verification, sensor-gated slot release |
+| **ALPR console** | **Real browser webcam/USB camera access**, simulated camera capture, YOLOv8n/EasyOCR pipeline view, confidence gauge, original + cropped plate, validation result, history table, manual correction, verify/reject, clear simulation labelling |
+| **Vehicle entry** | Device camera or simulated entrance feed, 10-step laptop pipeline, registered/unregistered vehicle handling, active-session conflict detection, auto slot assignment, confidence policy, ledger entry, gate receipt |
+| **Vehicle exit** | Device camera or simulated exit feed, active-session matching, live duration, fee calculation, unmatched-exit warning, manual verification, sensor-gated slot release |
 | **Vehicles** | Search, type/status filters, add/edit/delete, plate validation, vehicle profile and parking history |
 | **Transactions** | Search, status tabs, date range, pagination, detail modal, receipt printing, CSV export, fee/timeline breakdown |
 | **Reservations** | Full CRUD-like status management, automatic slot holds, pending/confirmed/completed/cancelled/expired, Android integration preview |
@@ -144,6 +144,34 @@ USB / IP cameras          IR parking sensors
 
 **The laptop is the central processing unit and local server.** No Raspberry Pi, edge SBC
 or cloud inference is used anywhere in the design, workflow or configuration.
+
+### Browser device camera access (webcam / USB)
+
+The ALPR Console, Vehicle Entry and Vehicle Exit pages include a camera-source switch:
+
+- **Simulated feed** — the original stylised SVG camera preview, no permission required.
+- **Device camera** — requests real browser access via
+  `navigator.mediaDevices.getUserMedia({ video: true })`.
+
+When **Device camera** is selected, click **Request camera access** and allow the browser
+prompt. The user can then:
+
+- capture a still frame from the live webcam or USB camera;
+- switch between multiple video inputs detected by the browser;
+- stop the camera at any time; leaving the page also stops the media tracks;
+- review the captured still in the recognition result panel.
+
+**Camera requirements and privacy**
+
+- Works on `http://localhost` (development and Docker URLs) or any HTTPS deployment.
+  Browsers block camera APIs on plain HTTP LAN addresses.
+- The camera prompt is triggered only by an explicit button click.
+- Captured frames stay in browser memory and are **not uploaded or persisted** by the
+  dashboard. Recognition output is still simulated; the frame is not sent to the Python
+  ALPR service automatically.
+- If access is denied, no camera is found, or the device is busy, the panel shows a clear
+  error and the simulated feed remains available.
+- Browser permission can be revoked from the site settings at any time.
 
 ### Why a fine-tuned YOLOv8n is required
 
@@ -319,6 +347,8 @@ plates and configuring EasyOCR.
 - Plate validation is enforced in both frontend and backend:
   `^BP\s?\d{4}\s?[A-Z]{2}$` (spaces optional on input, canonical output `BP 1234 AB`).
 - Invalid-format ALPR results are never auto-verified and never create a transaction.
+- Browser camera frames stay in local memory; this prototype does not upload or persist
+  them. Camera permission is requested only from an explicit administrator action.
 - IP cameras should be isolated on a local VLAN and the Python AI service must bind to
   `127.0.0.1`; never expose port 8000 or MySQL 3306 publicly.
 
@@ -371,6 +401,9 @@ presented as real YOLOv8n/EasyOCR output.
 - [x] Protected routes redirect unauthenticated users  
 - [x] Dashboard cards and charts reflect entry/exit changes  
 - [x] Slot filters, modal detail and maintenance changes  
+- [x] Camera source switch requests browser permission and handles denied/busy/missing camera states  
+- [x] Device camera capture uses the captured still in the recognition result panel  
+- [x] Camera tracks stop when leaving the page or stopping the preview  
 - [x] ALPR invalid result blocks verification until corrected  
 - [x] Entry assigns a slot and marks it occupied  
 - [x] Unmatched exit requires manual verification and reason  
