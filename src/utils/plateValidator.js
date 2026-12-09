@@ -1,46 +1,61 @@
 /**
- * Indonesian license plate validation — prototype rules.
- * Primary format: BP XXXX XX (Kepulauan Riau)
- *   - Prefix: BP (region code)
- *   - 4 numeric digits
- *   - 2 alphabetic characters
- * Spaces are optional during validation, and the display value is normalized.
+ * Indonesian license plate validation.
+ *
+ * New primary format: XX XXXX XX
+ *   - Prefix: any two-letter Indonesian registration region (BK, AA, BP, ...)
+ *   - Middle: 1 to 4 numeric digits
+ *   - Suffix: exactly two alphabetic characters
+ *
+ * Spaces are optional during validation, and the display value is normalized
+ * to uppercase with single spaces.
  */
 
-export const PLATE_FORMAT_LABEL = 'BP XXXX XX';
-export const PLATE_REGION = 'BP';
-export const PLATE_REGION_NAME = 'Kepulauan Riau';
-export const PLATE_REGEX_SOURCE = '^BP\\s?\\d{4}\\s?[A-Z]{2}$';
-export const PLATE_REGEX = /^BP\s?\d{4}\s?[A-Z]{2}$/;
+export const PLATE_FORMAT_LABEL = 'XX XXXX XX';
+export const PLATE_FORMAT_HELP = '2-letter region · 1–4 digits · 2-letter suffix';
+export const PLATE_REGION_NAME = 'Indonesia';
+export const PLATE_REGEX_SOURCE = '^[A-Z]{2}\\s?\\d{1,4}\\s?[A-Z]{2}$';
+export const PLATE_REGEX = /^[A-Z]{2}\s?\d{1,4}\s?[A-Z]{2}$/;
 
 /** Strip separators and force uppercase. */
 export function compactPlate(value = '') {
   return String(value).toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-/** Normalize any plate input into the canonical `BP 1234 AB` display format when possible. */
+/**
+ * Normalize a complete plate into `XX 1234 XX`.
+ * Invalid/incomplete values keep their typed spacing so error feedback stays clear.
+ */
 export function normalizePlate(value = '') {
   const raw = compactPlate(value);
-  if (!raw) return '';
-  // Only reshape plates that claim the BP region; leave other inputs intact for clear errors.
-  if (!raw.startsWith('BP')) {
-    return String(value).toUpperCase().trim().replace(/\s+/g, ' ');
-  }
-  if (raw.length <= 2) return raw;
-  if (raw.length <= 6) return `${raw.slice(0, 2)} ${raw.slice(2)}`;
-  return `${raw.slice(0, 2)} ${raw.slice(2, 6)} ${raw.slice(6, 8)}`;
-}
-
-/** Formats a plate for progressive typing without chopping a character the user just typed. */
-export function formatPlateInput(value = '') {
-  const raw = compactPlate(value).slice(0, 8);
-  if (raw.length <= 2) return raw;
-  if (raw.length <= 6) return `${raw.slice(0, 2)} ${raw.slice(2)}`;
-  return `${raw.slice(0, 2)} ${raw.slice(2, 6)} ${raw.slice(6, 8)}`;
+  const match = raw.match(/^([A-Z]{2})(\d{1,4})([A-Z]{2})$/);
+  if (match) return `${match[1]} ${match[2]} ${match[3]}`;
+  return String(value).toUpperCase().trim().replace(/\s+/g, ' ');
 }
 
 /**
- * Validate a plate against the Indonesian BP prototype format.
+ * Formats a plate for progressive typing without truncating meaningful characters.
+ * Accepts region letters first, then 1–4 digits, then the two-letter suffix.
+ */
+export function formatPlateInput(value = '') {
+  const raw = compactPlate(value).slice(0, 8);
+  if (!raw) return '';
+  if (raw.length <= 2) return raw;
+
+  const prefix = raw.slice(0, 2);
+  const rest = raw.slice(2);
+  const firstLetter = rest.search(/[A-Z]/);
+  const digitPart = (firstLetter === -1 ? rest : rest.slice(0, firstLetter))
+    .replace(/\D/g, '')
+    .slice(0, 4);
+  const suffixPart = (firstLetter === -1 ? '' : rest.slice(firstLetter))
+    .replace(/[^A-Z]/g, '')
+    .slice(0, 2);
+
+  return [prefix, digitPart, suffixPart].filter(Boolean).join(' ');
+}
+
+/**
+ * Validate a plate against the flexible Indonesian prototype format.
  * @returns {{valid: boolean, normalized: string, error: string|null, code: string|null}}
  */
 export function validatePlate(value = '') {
@@ -56,34 +71,38 @@ export function validatePlate(value = '') {
     };
   }
 
-  if (!raw.startsWith('BP')) {
+  if (raw.length < 5 || raw.length > 8) {
     return {
       valid: false,
       normalized,
-      error: 'Regional prefix must be BP (Kepulauan Riau).',
-      code: 'INVALID_REGION',
-    };
-  }
-
-  if (raw.length !== 8) {
-    return {
-      valid: false,
-      normalized,
-      error: 'Plate must contain 4 digits and 2 letters after BP.',
+      error: 'Use a 2-letter region, 1–4 digits and a 2-letter suffix (XX XXXX XX).',
       code: 'INVALID_LENGTH',
     };
   }
 
-  if (!/^\d{4}$/.test(raw.slice(2, 6))) {
+  const region = raw.slice(0, 2);
+  const number = raw.slice(2, -2);
+  const suffix = raw.slice(-2);
+
+  if (!/^[A-Z]{2}$/.test(region)) {
     return {
       valid: false,
       normalized,
-      error: 'Characters 3–6 must be exactly four numeric digits.',
+      error: 'The region code must be exactly two letters (e.g. BK, AA, BP).',
+      code: 'INVALID_REGION',
+    };
+  }
+
+  if (!/^\d{1,4}$/.test(number)) {
+    return {
+      valid: false,
+      normalized,
+      error: 'The middle group must contain 1–4 numeric digits.',
       code: 'INVALID_NUMBER',
     };
   }
 
-  if (!/^[A-Z]{2}$/.test(raw.slice(6, 8))) {
+  if (!/^[A-Z]{2}$/.test(suffix)) {
     return {
       valid: false,
       normalized,
@@ -96,7 +115,7 @@ export function validatePlate(value = '') {
     return {
       valid: false,
       normalized,
-      error: 'Plate does not match the BP XXXX XX format.',
+      error: 'Plate does not match the XX XXXX XX format.',
       code: 'INVALID_FORMAT',
     };
   }

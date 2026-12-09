@@ -319,7 +319,7 @@ export default function Vehicles() {
       <PageHeader
         eyebrow="Management · Vehicle registry"
         title="Vehicle management"
-        description="Registered vehicles validated against the Indonesian BP XXXX XX plate format. Records are used to match entry and exit events."
+        description="Registered vehicles validated against the flexible Indonesian XX XXXX XX plate format — any two-letter region and 1–4 digits. Records are used to match entry and exit events."
         actions={
           <>
             <button type="button" className="btn-secondary" onClick={exportVehicles} disabled={!filtered.length}>
@@ -425,15 +425,16 @@ export default function Vehicles() {
           pageSize={8}
           tableClassName="min-w-[940px]"
           emptyTitle="No vehicles found"
-          emptyDescription="Adjust the search or filters, or register a new vehicle with a valid BP plate."
-          footerNote="BP XXXX XX validation enforced"
+          emptyDescription="Adjust the search or filters, or register a new vehicle with a valid Indonesian plate."
+          footerNote="XX XXXX XX validation · 1–4 digits"
           onRowClick={(vehicle) => setDetailVehicle(vehicle)}
         />
       </section>
 
       <p className="rounded-xl border border-slate-200 bg-white/60 px-3.5 py-2.5 text-[10px] leading-relaxed text-slate-400">
-        License plates are normalized to uppercase and stored in the canonical <span className="font-mono">BP 1234 AB</span>{' '}
-        format. In production, plate data is encrypted at rest and access is restricted by administrator role.
+        License plates are normalized to uppercase and stored in the canonical <span className="font-mono">XX 1234 XX</span>{' '}
+        format. The middle number may contain <span className="font-semibold">1–4 digits</span>. In production, plate data is
+        encrypted at rest and access is restricted by administrator role.
       </p>
 
       {/* Add / edit form */}
@@ -451,7 +452,7 @@ export default function Vehicles() {
         footer={
           <div className="flex items-center justify-between gap-2">
             <p className="hidden text-[9.5px] text-slate-400 sm:block">
-              Primary format <span className="font-mono font-semibold">BP XXXX XX</span>
+              Primary format <span className="font-mono font-semibold">XX XXXX XX</span>
             </p>
             <div className="ml-auto flex gap-2">
               <button type="button" className="btn-secondary" onClick={() => setFormOpen(false)} disabled={saving}>
@@ -478,7 +479,7 @@ export default function Vehicles() {
             onChange={(value) => setForm((current) => ({ ...current, plate: value }))}
             required
             id="vehicle-plate"
-            helper="Format: BP XXXX XX · BP = Kepulauan Riau. Duplicate plates are rejected."
+            helper="Format: XX XXXX XX · any 2-letter region · 1–4 digits · 2-letter suffix. Duplicate plates are rejected."
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

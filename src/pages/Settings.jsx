@@ -573,7 +573,7 @@ export default function Settings() {
             <Panel
               icon={ScanLine}
               title="ALPR recognition engine"
-              description="Indonesian BP plate validation and confidence policy"
+              description="Indonesian XX XXXX XX plate validation and confidence policy"
               badge={<StatusBadge status="Simulation" tone="amber" />}
               footer={submitButton('alpr', 'Save engine settings', 'alpr-form')}
             >
@@ -623,8 +623,8 @@ export default function Settings() {
                     <span>50%</span><span>70%</span><span>85% default</span><span>99%</span>
                   </div>
                   <p className="mt-2 text-[9.5px] leading-relaxed text-slate-400">
-                    Recognitions below this threshold are marked Low Confidence and require manual verification. Invalid BP
-                    formats are never auto-approved, regardless of confidence.
+                    Recognitions below this threshold are marked Low Confidence and require manual verification. Invalid
+                    plate formats are never auto-approved, regardless of confidence.
                   </p>
                 </div>
 
@@ -643,12 +643,12 @@ export default function Settings() {
                     </select>
                   </div>
                   <div>
-                    <label className="label" htmlFor="region">Region prefix</label>
+                    <label className="label" htmlFor="region">Region &amp; number rule</label>
                     <div className="relative">
-                      <input id="region" value="BP — Kepulauan Riau" readOnly className="input cursor-not-allowed border-park-200 bg-park-50/50 pr-8 font-mono text-[11px] text-park-800" />
+                      <input id="region" value="Any 2-letter region · 1–4 digits" readOnly className="input cursor-not-allowed border-park-200 bg-park-50/50 pr-8 font-mono text-[11px] text-park-800" />
                       <CheckCircle2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-park-600" />
                     </div>
-                    <p className="mt-1 font-mono text-[8.5px] text-slate-400">{'^BP\\s?\\d{4}\\s?[A-Z]{2}$'}</p>
+                    <p className="mt-1 font-mono text-[8.5px] text-slate-400">{'^[A-Z]{2}\\s?\\d{1,4}\\s?[A-Z]{2}$'}</p>
                   </div>
                 </div>
 
@@ -656,7 +656,7 @@ export default function Settings() {
                   <ToggleRow
                     icon={ShieldCheck}
                     title="Auto-verify high-confidence valid plates"
-                    description="Only passes records matching BP XXXX XX above the threshold. No transaction is created automatically from ALPR alone."
+                    description="Only passes records matching XX XXXX XX (any two-letter region, 1–4 digits) above the threshold. No transaction is created automatically from ALPR alone."
                     checked={alprForm.autoVerify}
                     onChange={(value) => setAlprForm((current) => ({ ...current, autoVerify: value }))}
                   />
@@ -695,7 +695,7 @@ export default function Settings() {
                   <button
                     type="button"
                     className="btn-secondary btn-sm"
-                    onClick={() => pushToast('Test alert · BP 12A4 XZ requires manual review at Gate Masuk A.', 'warning', 'Parkix notification')}
+                    onClick={() => pushToast('Test alert · BK 12A4 XZ requires manual review at Gate Masuk A.', 'warning', 'Parkix notification')}
                   >
                     Send test alert
                   </button>
@@ -716,7 +716,7 @@ export default function Settings() {
                 <ToggleRow
                   icon={ScanLine}
                   title="Invalid license plate recognition"
-                  description="Alert when OCR output fails BP XXXX XX validation or falls below the confidence threshold."
+                  description="Alert when OCR output fails XX XXXX XX validation or falls below the confidence threshold."
                   checked={notifForm.invalidPlate}
                   onChange={(value) => setNotifForm((current) => ({ ...current, invalidPlate: value }))}
                 />

@@ -42,7 +42,7 @@ CREATE TABLE users (
   KEY idx_users_role (role)
 ) ENGINE=InnoDB;
 
--- 2. Indonesian vehicle registry (BP XXXX XX primary format)
+-- 2. Indonesian vehicle registry (XX XXXX XX: any 2-letter region, 1–4 digits)
 CREATE TABLE vehicles (
   id            VARCHAR(32)  NOT NULL PRIMARY KEY,
   plate         VARCHAR(12)  NOT NULL,
@@ -59,7 +59,7 @@ CREATE TABLE vehicles (
   updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_vehicles_plate (plate),
   KEY idx_vehicles_status (status),
-  CONSTRAINT chk_vehicle_plate_format CHECK (plate REGEXP '^BP [0-9]{4} [A-Z]{2}$')
+  CONSTRAINT chk_vehicle_plate_format CHECK (plate REGEXP '^[A-Z]{2} [0-9]{1,4} [A-Z]{2}$')
 ) ENGINE=InnoDB;
 
 -- 3. Parking bays (24 in the prototype: A01–A08, B01–B08, C01–C08)

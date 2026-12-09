@@ -269,7 +269,7 @@ export default function Navbar({ onToggleSidebar }) {
           ) : (
             <div className="px-4 py-8 text-center">
               <p className="text-xs font-semibold text-slate-600">No matches for “{query}”</p>
-              <p className="mt-1 text-[11px] text-slate-400">Try a plate number such as BP 1234 AB.</p>
+              <p className="mt-1 text-[11px] text-slate-400">Try a plate number such as BK 7 QM.</p>
             </div>
           )}
         </div>

@@ -1,9 +1,10 @@
 # Parkix — Smart Parking Management System (Indonesia)
 
 A modern, responsive and fully interactive smart-parking administrator dashboard for an
-Indonesian facility using **BP XXXX XX** license plates from **Kepulauan Riau**.
-The system models local laptop-based ALPR processing with **YOLOv8n + EasyOCR**, infrared
-parking sensors and a centralized MySQL database.
+Indonesian facility using the flexible **XX XXXX XX** license plate format — any two-letter
+region code, **1–4 digits** and a two-letter suffix. The system models local laptop-based
+ALPR processing with **YOLOv8n + EasyOCR**, infrared parking sensors and a centralized
+MySQL database.
 
 > **Prototype notice**
 > The React app in this repository is an interactive frontend prototype. All recognition,
@@ -133,7 +134,7 @@ USB / IP cameras          IR parking sensors
         ┌──────────────────────────────────────────┐
         │  YOLOv8n plate detector (Python)         │
         │  EasyOCR Indonesian recognition          │
-        │  BP XXXX XX validation                   │
+        │  XX XXXX XX validation                   │
         │  Node.js + Express API (:4000)           │
         │  Python AI service (:8000)               │
         │  MySQL 8.0 (:3306)                       │
@@ -204,7 +205,7 @@ parkix-web-app/
 │  ├─ layouts/             Responsive dashboard shell
 │  ├─ pages/               All 12 application pages
 │  ├─ services/api.js      API adapter (mock by default, Express endpoints documented)
-│  ├─ utils/               BP plate validation, formatters, CSV
+│  ├─ utils/               Indonesian plate validation, formatters, CSV
 │  ├─ App.jsx
 │  └─ main.jsx
 ├─ server/                 Local Express API (production integration scaffold)
@@ -345,7 +346,8 @@ plates and configuring EasyOCR.
 - Demo-only frontend login uses a SHA-256 browser hash for convenience; production auth is
   delegated to the backend.
 - Plate validation is enforced in both frontend and backend:
-  `^BP\s?\d{4}\s?[A-Z]{2}$` (spaces optional on input, canonical output `BP 1234 AB`).
+  `^[A-Z]{2}\s?\d{1,4}\s?[A-Z]{2}$` (any two-letter region, 1–4 digits; spaces optional on
+  input, canonical output `BK 7 QM` / `BE 9184 TP`).
 - Invalid-format ALPR results are never auto-verified and never create a transaction.
 - Browser camera frames stay in local memory; this prototype does not upload or persist
   them. Camera permission is requested only from an explicit administrator action.
@@ -357,7 +359,7 @@ plates and configuring EasyOCR.
 ## Database (9 required tables)
 
 1. `users` — administrators, bcrypt hashes, RBAC role  
-2. `vehicles` — Indonesian BP plate registry  
+2. `vehicles` — Indonesian plate registry (any two-letter region)  
 3. `parking_slots` — 24 bays with occupancy status and sensor association  
 4. `parking_transactions` — entry/exit ledger, duration, fee, payment  
 5. `parking_reservations` — pending/confirmed/completed/cancelled/expired holds  
@@ -370,10 +372,12 @@ Indexes cover plates, statuses, timestamps, cameras and slots. See `database/sch
 
 | Recognition rule | Value |
 | ---------------- | ----- |
-| Primary format | `BP XXXX XX` |
-| Example | `BP 1234 AB` |
-| Region | BP — Kepulauan Riau |
-| Regex | `^BP\s?\d{4}\s?[A-Z]{2}$` |
+| Primary format | `XX XXXX XX` |
+| Region | Any two-letter Indonesian registration code (`BK`, `AA`, `AD`, `BE`, `BP`, …) |
+| Middle number | **1 to 4 digits** (`7`, `52`, `836`, `9184`) |
+| Suffix | Exactly two letters |
+| Examples | `BK 7 QM`, `AA 52 KR`, `AD 836 LN`, `BE 9184 TP` |
+| Regex | `^[A-Z]{2}\s?\d{1,4}\s?[A-Z]{2}$` |
 | Display | Uppercase, normalized with spaces |
 
 ---
@@ -382,12 +386,12 @@ Indexes cover plates, statuses, timestamps, cameras and slots. See `database/sch
 
 The ALPR, entry and exit pages include preset selectors so you can test edge cases:
 
-- Registered valid vehicle
-- Valid but unregistered vehicle (walk-in)
+- Registered valid vehicle with a 1-digit number (`BK 7 QM`)
+- Valid but unregistered vehicle with a 2-digit number (`BL 42 QX`)
 - Already parked / duplicate entry
 - Low-confidence recognition
-- Invalid character mix (`BP 12A4 XZ`)
-- Invalid region prefix (`B 9921 ZZ`)
+- Invalid character mix (`BK 12A4 XZ`)
+- Invalid region prefix (`B 9921 ZZ` — a single-letter region does not match the XX rule)
 - Unmatched exit and screen-confirmed slot release
 
 Every simulated recognition is tagged **Simulation / Mock engine** and no result is
@@ -409,7 +413,7 @@ presented as real YOLOv8n/EasyOCR output.
 - [x] Unmatched exit requires manual verification and reason  
 - [x] Exit releases the bay after the simulated IR confirmation  
 - [x] Reservation confirmation reserves a bay  
-- [x] Vehicles CRUD validates BP format and prevents deleting an active vehicle  
+- [x] Vehicles CRUD validates the flexible Indonesian format (1–4 digit numbers) and prevents deleting an active vehicle  
 - [x] Transaction search/date/status filters, modal and CSV export  
 - [x] Reports daily/weekly/monthly views, print and CSV export  
 - [x] Settings persist and ALPR threshold affects simulations  
@@ -435,6 +439,7 @@ presented as real YOLOv8n/EasyOCR output.
 
 ## License / usage
 
-Built as a prototype for an Indonesian smart parking management system. Use realistic
-Indonesian sample plates such as `BP 1234 AB`, `BP 5678 CD`, `BP 9012 EF` and
-`BP 2345 GH`. Do not use foreign plate formats for primary validation.
+Built as a prototype for an Indonesian smart parking management system. The primary format
+is `XX XXXX XX` with any two-letter region and 1–4 digits, for example `BK 7 QM`,
+`AA 52 KR`, `AD 836 LN`, `BE 9184 TP` and `BP 1234 AB`. Foreign plate formats are still
+rejected.

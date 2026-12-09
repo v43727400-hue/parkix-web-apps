@@ -3,7 +3,8 @@ import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { formatPlateInput, validatePlate, PLATE_FORMAT_LABEL } from '../utils/plateValidator';
 
 /**
- * Controlled Indonesian plate input. Keeps typing normalized and emphasizes the BP region.
+ * Controlled Indonesian plate input. Keeps typing normalized and supports
+ * any two-letter region code with 1-4 digits.
  * Pass `showValidation` to render inline format feedback.
  */
 export default function PlateInput({
@@ -13,7 +14,7 @@ export default function PlateInput({
   showValidation = true,
   label = 'License plate',
   required = false,
-  helper = `Indonesian format ${PLATE_FORMAT_LABEL} · Kepulauan Riau`,
+  helper = `Indonesian format ${PLATE_FORMAT_LABEL} · 2-letter region · 1–4 digits · 2-letter suffix`,
   disabled = false,
   id = 'plate-input',
   autoFocus = false,
@@ -46,7 +47,7 @@ export default function PlateInput({
                 : formatPlateInput(event.target.value),
             )
           }
-          placeholder="BP 1234 AB"
+          placeholder="BK 1234 AB"
           disabled={disabled}
           maxLength={raw ? 12 : 10}
           autoComplete="off"

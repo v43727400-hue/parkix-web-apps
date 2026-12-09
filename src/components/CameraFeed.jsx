@@ -16,7 +16,7 @@ function paletteFor(plate) {
 }
 
 export default function CameraFeed({
-  plate = 'BP 1234 AB',
+  plate = 'BK 1234 AB',
   cameraId = 'CAM-ENTRY-01',
   cameraName = 'Gate Masuk A',
   status = 'online',

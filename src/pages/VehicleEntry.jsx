@@ -40,19 +40,19 @@ import { cameraSeed } from '../data/mockData';
 
 const SCAN_PRESETS = [
   { value: 'random', label: 'Random scenario' },
-  { value: 'registered', label: 'Registered vehicle · valid' },
-  { value: 'unregistered', label: 'Unregistered vehicle · valid' },
+  { value: 'registered', label: 'Registered · 1-digit (BK 7 QM)' },
+  { value: 'unregistered', label: 'Unregistered · 2-digit (BL 42 QX)' },
   { value: 'duplicate', label: 'Already parked · duplicate' },
-  { value: 'low', label: 'Low confidence · review' },
+  { value: 'low', label: 'Low confidence · 2-digit (AA 52 KR)' },
   { value: 'invalid', label: 'Invalid OCR result' },
 ];
 
 const PRESET_CASES = {
-  registered: { plate: 'BP 7788 GH', rawText: 'BP7788GH', confidence: 97.4, result: 'valid' },
-  unregistered: { plate: 'BP 1357 ZX', rawText: 'BP1357ZX', confidence: 95.8, result: 'valid' },
+  registered: { plate: 'BK 7 QM', rawText: 'BK7QM', confidence: 97.4, result: 'valid' },
+  unregistered: { plate: 'BL 42 QX', rawText: 'BL42QX', confidence: 95.8, result: 'valid' },
   duplicate: { plate: 'BP 1234 AB', rawText: 'BP1234AB', confidence: 98.1, result: 'valid' },
-  low: { plate: 'BP 7712 RS', rawText: 'BP 7712 R5', confidence: 76.2, result: 'low_confidence' },
-  invalid: { plate: 'BP 12A4 XZ', rawText: 'BP 12A4 XZ', confidence: 68.4, result: 'invalid_format' },
+  low: { plate: 'AA 52 KR', rawText: 'AA 52 KR', confidence: 76.2, result: 'low_confidence' },
+  invalid: { plate: 'BK 12A4 XZ', rawText: 'BK 12A4 XZ', confidence: 68.4, result: 'invalid_format' },
 };
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -151,7 +151,7 @@ export default function VehicleEntry() {
     { title: 'YOLOv8n plate detection', description: 'Bounding box located around the plate region' },
     { title: 'Plate image cropped', description: 'ROI crop prepared for the OCR engine' },
     { title: 'EasyOCR recognition', description: 'Indonesian characters extracted with confidence' },
-    { title: 'BP format validation', description: '^BP\\s?\\d{4}\\s?[A-Z]{2}$ · Kepulauan Riau' },
+    { title: 'Plate format validation', description: '^[A-Z]{2}\\s?\\d{1,4}\\s?[A-Z]{2}$ · 2-letter region + 1–4 digits' },
     {
       title: 'Vehicle registry lookup',
       description: matchedVehicle ? `${matchedVehicle.owner} · registered` : 'No record — new vehicle will be created',
@@ -628,7 +628,7 @@ export default function VehicleEntry() {
                     <p className="flex items-center gap-1.5 text-[10px] font-semibold text-park-800">
                       <CheckCircle2 size={12} /> Valid format · {normalized}
                     </p>
-                    <p className="mt-0.5 font-mono text-[8.5px] text-park-700/70">BP · Kepulauan Riau · REGEX PASSED</p>
+                    <p className="mt-0.5 font-mono text-[8.5px] text-park-700/70">INDONESIA · XX XXXX XX · REGEX PASSED</p>
                   </div>
                 )}
                 {plate && !validation.valid && (

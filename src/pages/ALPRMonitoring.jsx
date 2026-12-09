@@ -47,18 +47,18 @@ import { formatDateTime, formatTime, isToday, toDateInput } from '../utils/forma
 
 const PRESETS = [
   { value: 'random', label: 'Random recognition' },
-  { value: 'valid', label: 'Valid registered plate' },
-  { value: 'unknown', label: 'Valid unknown plate' },
-  { value: 'low', label: 'Low confidence recognition' },
-  { value: 'invalid', label: 'Invalid format (digit/letter mix)' },
-  { value: 'region', label: 'Invalid region prefix' },
+  { value: 'valid', label: 'Registered · 1-digit (BK 7 QM)' },
+  { value: 'unknown', label: 'Valid unknown · 2-digit (BL 42 QX)' },
+  { value: 'low', label: 'Low confidence · 2-digit (AA 52 KR)' },
+  { value: 'invalid', label: 'Invalid format · digit/letter mix' },
+  { value: 'region', label: 'Invalid region · 1-letter prefix' },
 ];
 
 const CASES = {
-  valid: { plate: 'BP 7788 GH', rawText: 'BP7788GH', confidence: 98.2, result: 'valid' },
-  unknown: { plate: 'BP 4417 ZK', rawText: 'BP 4417 ZK', confidence: 94.6, result: 'valid' },
-  low: { plate: 'BP 7712 RS', rawText: 'BP 7712 R5', confidence: 73.8, result: 'low_confidence' },
-  invalid: { plate: 'BP 12A4 XZ', rawText: 'BP 12A4 XZ', confidence: 68.2, result: 'invalid_format' },
+  valid: { plate: 'BK 7 QM', rawText: 'BK7QM', confidence: 97.4, result: 'valid' },
+  unknown: { plate: 'BL 42 QX', rawText: 'BL 42 QX', confidence: 94.6, result: 'valid' },
+  low: { plate: 'AA 52 KR', rawText: 'AA 52 KR', confidence: 73.8, result: 'low_confidence' },
+  invalid: { plate: 'BK 12A4 XZ', rawText: 'BK 12A4 XZ', confidence: 68.2, result: 'invalid_format' },
   region: { plate: 'B 9921 ZZ', rawText: 'B 9921 ZZ', confidence: 82.4, result: 'invalid_format' },
 };
 
@@ -424,7 +424,7 @@ export default function ALPRMonitoring() {
       <PageHeader
         eyebrow="Operations · Indonesian ALPR"
         title="ALPR recognition console"
-        description="Inspect simulated YOLOv8n detections and EasyOCR output, then manually verify Indonesian BP plates before they reach a transaction."
+        description="Inspect simulated YOLOv8n detections and EasyOCR output, then manually verify Indonesian XX XXXX XX plates before they reach a transaction."
         actions={
           <>
             <div className="flex items-center rounded-lg border border-slate-200 bg-white p-0.5">
@@ -453,7 +453,7 @@ export default function ALPRMonitoring() {
           </div>
         </div>
         <span className="shrink-0 rounded-md border border-amber-300 bg-white px-2 py-1 font-mono text-[9px] font-semibold text-amber-700">
-          MOCK ENGINE · BP ONLY
+          MOCK ENGINE · XX XXXX XX
         </span>
       </div>
 
@@ -582,7 +582,7 @@ export default function ALPRMonitoring() {
                 {[
                   { icon: BrainCircuit, title: 'YOLOv8n', detail: 'Plate detection', status: scanning ? 'Detecting' : scanResult?.yoloMs ? `${scanResult.yoloMs} ms` : 'Ready', active: scanning && scanStage === 1 },
                   { icon: ScanLine, title: 'EasyOCR', detail: 'ID characters', status: scanning ? 'Reading' : scanResult?.ocrMs ? `${scanResult.ocrMs} ms` : 'Ready', active: scanning && scanStage === 2 },
-                  { icon: ShieldCheck, title: 'Validation', detail: 'BP XXXX XX', status: scanning ? 'Waiting' : activeLog ? 'Checked' : 'Ready', active: scanning && scanStage >= 3 },
+                  { icon: ShieldCheck, title: 'Validation', detail: 'XX XXXX XX · 1–4 digits', status: scanning ? 'Waiting' : activeLog ? 'Checked' : 'Ready', active: scanning && scanStage >= 3 },
                 ].map((engine) => (
                   <div key={engine.title} className={`rounded-lg border px-2.5 py-2 ${engine.active ? 'border-sky-200 bg-sky-50' : 'border-slate-100 bg-slate-50/50'}`}>
                     <div className="flex items-center gap-1.5">
@@ -599,7 +599,7 @@ export default function ALPRMonitoring() {
               <p className="flex items-center gap-1 text-[9px] text-slate-400">
                 <Info size={10} /> Recognition is simulated; device camera frames stay local.
               </p>
-              <span className="font-mono text-[8.5px] text-slate-400">THRESHOLD {threshold}% · BP ONLY · LOCAL FRAME</span>
+              <span className="font-mono text-[8.5px] text-slate-400">THRESHOLD {threshold}% · ANY REGION · LOCAL FRAME</span>
             </div>
           </section>
 
@@ -615,7 +615,7 @@ export default function ALPRMonitoring() {
               {[
                 { label: 'YOLOv8n detector', value: 'yolov8n.pt', meta: 'Plate ROI · 97 ms avg', icon: BrainCircuit },
                 { label: 'EasyOCR engine', value: 'id · Latin', meta: '126 ms avg · GPU CPU fallback', icon: ScanLine },
-                { label: 'Plate validator', value: '^BP\\d{4}[A-Z]{2}$', meta: 'Kepulauan Riau only', icon: ShieldCheck },
+                { label: 'Plate validator', value: '^[A-Z]{2}\\d{1,4}[A-Z]{2}$', meta: 'Any Indonesian region · 1–4 digits', icon: ShieldCheck },
               ].map((item) => (
                 <div key={item.label} className="rounded-lg border border-slate-100 bg-slate-50/50 p-2.5">
                   <div className="flex items-center gap-1.5">
@@ -669,7 +669,7 @@ export default function ALPRMonitoring() {
                       ) : (
                         <StatusBadge status="Invalid format" />
                       )}
-                      <span className="rounded-md bg-slate-100 px-2 py-1 text-[8.5px] font-semibold text-slate-500">BP · Kepulauan Riau</span>
+                      <span className="rounded-md bg-slate-100 px-2 py-1 text-[8.5px] font-semibold text-slate-500">Indonesia · 2-letter region</span>
                       <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-[8.5px] text-slate-500">{activeLog.processingMs} ms</span>
                     </div>
                   </div>
@@ -773,7 +773,7 @@ export default function ALPRMonitoring() {
                     }}
                     raw
                     label="Verified license plate"
-                    helper="Edit if OCR is incorrect. Saved in uppercase BP XXXX XX format."
+                    helper="Edit if OCR is incorrect. Saved in uppercase XX XXXX XX format."
                     id="alpr-manual-plate"
                   />
                   <div className="mt-2.5">

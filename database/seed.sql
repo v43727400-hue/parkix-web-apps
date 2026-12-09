@@ -34,7 +34,11 @@ INSERT INTO vehicles (id, plate, owner_name, type, brand, model, color, phone, e
   ('VH-013', 'BP 4567 KL', 'Maya Anggraini', 'Hatchback', 'Toyota', 'Yaris', 'White', '+62 813-3344-5577', 'maya.anggraini@email.id', 'Active', '2024-09-21'),
   ('VH-014', 'BP 5678 MN', 'Andi Wijaya', 'MPV', 'Suzuki', 'Ertiga', 'Brown', '+62 811-4455-6688', 'andi.wijaya@email.id', 'Active', '2024-10-06'),
   ('VH-015', 'BP 8899 TT', 'Reza Maulana', 'Sedan', 'Toyota', 'Camry', 'Black', '+62 812-5566-7799', 'reza.maulana@email.id', 'Active', '2024-10-18'),
-  ('VH-016', 'BP 4455 QR', 'Indah Permata', 'SUV', 'Nissan', 'Kicks', 'Orange', '+62 815-6677-8800', 'indah.permata@email.id', 'Active', '2024-11-02');
+  ('VH-016', 'BP 4455 QR', 'Indah Permata', 'SUV', 'Nissan', 'Kicks', 'Orange', '+62 815-6677-8800', 'indah.permata@email.id', 'Active', '2024-11-02'),
+  ('VH-025', 'BK 7 QM', 'Rudi Hartono', 'SUV', 'Toyota', 'Rush', 'White', '+62 811-7766-5500', 'rudi.hartono@email.id', 'Active', '2025-04-10'),
+  ('VH-026', 'AA 52 KR', 'Sari Wulandari', 'MPV', 'Toyota', 'Veloz', 'Silver', '+62 812-6655-4433', 'sari.wulandari@email.id', 'Active', '2025-05-06'),
+  ('VH-027', 'AD 836 LN', 'Joko Susilo', 'Hatchback', 'Honda', 'Brio', 'Red', '+62 813-5544-3322', 'joko.susilo@email.id', 'Active', '2025-06-12'),
+  ('VH-028', 'BE 9184 TP', 'Dian Lestari', 'Sedan', 'Toyota', 'Camry', 'Black', '+62 815-4433-2211', 'dian.lestari@email.id', 'Active', '2025-07-21');
 
 INSERT INTO parking_slots (id, zone, floor, sensor_id, status, note) VALUES
   ('A01', 'A', 'Lantai 1', 'IRS-A01', 'available', NULL),

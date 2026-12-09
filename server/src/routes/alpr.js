@@ -28,10 +28,12 @@ const upload = multer({
  */
 const SIMULATION_CASES = [
   { plate: 'BP 7788 GH', rawText: 'BP7788GH', confidence: 97.8, valid: true },
-  { plate: 'BP 5540 NP', rawText: 'BP 5540 NP', confidence: 95.1, valid: true },
-  { plate: 'BP 8867 VW', rawText: 'BP8867VW', confidence: 92.6, valid: true },
+  { plate: 'BK 7 QM', rawText: 'BK7QM', confidence: 96.2, valid: true },
+  { plate: 'AA 52 KR', rawText: 'AA52KR', confidence: 95.1, valid: true },
+  { plate: 'AD 836 LN', rawText: 'AD836LN', confidence: 95.9, valid: true },
+  { plate: 'BE 9184 TP', rawText: 'BE9184TP', confidence: 93.7, valid: true },
   { plate: 'BP 7712 RS', rawText: 'BP 7712 R5', confidence: 78.4, valid: true },
-  { plate: 'BP 12A4 XZ', rawText: 'BP 12A4 XZ', confidence: 68.9, valid: false },
+  { plate: 'BK 12A4 XZ', rawText: 'BK 12A4 XZ', confidence: 68.9, valid: false },
   { plate: 'B 9921 ZZ', rawText: 'B 9921 ZZ', confidence: 84.3, valid: false },
 ];
 
@@ -197,7 +199,7 @@ router.post(
           valid: evaluation.validation.valid,
           normalized: evaluation.validation.normalized,
           error: evaluation.validation.error,
-          regex: '^BP\\s?\\d{4}\\s?[A-Z]{2}$',
+          regex: '^[A-Z]{2}\\s?\\d{1,4}\\s?[A-Z]{2}$',
         },
         note: 'Recognition logs never create parking transactions automatically.',
       },

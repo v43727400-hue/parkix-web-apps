@@ -100,8 +100,9 @@ class PlateEngine:
     @staticmethod
     def _normalize(text: str) -> str:
         raw = re.sub(r"[^A-Z0-9]", "", text.upper())
-        if raw.startswith("BP") and len(raw) >= 8:
-            return f"{raw[:2]} {raw[2:6]} {raw[6:8]}"
+        match = re.fullmatch(r"([A-Z]{2})(\d{1,4})([A-Z]{2})", raw)
+        if match:
+            return f"{match.group(1)} {match.group(2)} {match.group(3)}"
         return raw
 
     def _crop_plate(self, frame: np.ndarray, box: list[float]) -> np.ndarray:

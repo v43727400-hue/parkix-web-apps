@@ -585,7 +585,7 @@ export default function Dashboard() {
                   <p className="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
                     {latestValid ? (
                       <>
-                        <CheckCircle2 size={11} className="text-park-600" /> Valid BP format
+                        <CheckCircle2 size={11} className="text-park-600" /> Valid Indonesian format
                       </>
                     ) : (
                       <>

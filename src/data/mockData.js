@@ -51,6 +51,10 @@ export const vehicleSeed = [
   { id: 'VH-022', plate: 'BP 2298 TU', type: 'Hatchback', owner: 'Nadia Safitri', brand: 'Honda', model: 'Jazz', color: 'Yellow', registeredAt: '2025-02-11', status: 'Active', phone: '+62 812-2233-4477', email: 'nadia.safitri@email.id' },
   { id: 'VH-023', plate: 'BP 8867 VW', type: 'MPV', owner: 'Galih Prakoso', brand: 'Toyota', model: 'Alphard', color: 'Black', registeredAt: '2025-03-04', status: 'Active', phone: '+62 813-3344-5588', email: 'galih.prakoso@email.id' },
   { id: 'VH-024', plate: 'BP 1567 XY', type: 'EV', owner: 'Intan Permatasari', brand: 'Hyundai', model: 'Ioniq 5', color: 'White', registeredAt: '2025-03-22', status: 'Active', phone: '+62 811-4455-6699', email: 'intan.permata@email.id' },
+  { id: 'VH-025', plate: 'BK 7 QM', type: 'SUV', owner: 'Rudi Hartono', brand: 'Toyota', model: 'Rush', color: 'White', registeredAt: '2025-04-10', status: 'Active', phone: '+62 811-7766-5500', email: 'rudi.hartono@email.id' },
+  { id: 'VH-026', plate: 'AA 52 KR', type: 'MPV', owner: 'Sari Wulandari', brand: 'Toyota', model: 'Veloz', color: 'Silver', registeredAt: '2025-05-06', status: 'Active', phone: '+62 812-6655-4433', email: 'sari.wulandari@email.id' },
+  { id: 'VH-027', plate: 'AD 836 LN', type: 'Hatchback', owner: 'Joko Susilo', brand: 'Honda', model: 'Brio', color: 'Red', registeredAt: '2025-06-12', status: 'Active', phone: '+62 813-5544-3322', email: 'joko.susilo@email.id' },
+  { id: 'VH-028', plate: 'BE 9184 TP', type: 'Sedan', owner: 'Dian Lestari', brand: 'Toyota', model: 'Camry', color: 'Black', registeredAt: '2025-07-21', status: 'Active', phone: '+62 815-4433-2211', email: 'dian.lestari@email.id' },
 ];
 
 const vehicleByPlate = new Map(vehicleSeed.map((vehicle) => [vehicle.plate, vehicle]));
@@ -474,7 +478,10 @@ export const alprLogSeed = [
 export const alprTestCases = [
   { plate: 'BP 7788 GH', rawText: 'BP7788GH', confidence: 97.8, result: 'valid' },
   { plate: 'BP 5540 NP', rawText: 'BP 5540 NP', confidence: 95.1, result: 'valid' },
-  { plate: 'BP 8867 VW', rawText: 'BP8867VW', confidence: 92.6, result: 'valid' },
+  { plate: 'BK 7 QM', rawText: 'BK7QM', confidence: 96.2, result: 'valid' },
+  { plate: 'AA 52 KR', rawText: 'AA52KR', confidence: 94.8, result: 'valid' },
+  { plate: 'AD 836 LN', rawText: 'AD836LN', confidence: 95.9, result: 'valid' },
+  { plate: 'BE 9184 TP', rawText: 'BE9184TP', confidence: 93.7, result: 'valid' },
   { plate: 'BP 7712 RS', rawText: 'BP 7712 R5', confidence: 78.4, result: 'low_confidence' },
   { plate: 'BP 12A4 XZ', rawText: 'BP 12A4 XZ', confidence: 68.9, result: 'invalid_format' },
   { plate: 'B 9921 ZZ', rawText: 'B 9921 ZZ', confidence: 84.3, result: 'invalid_format' },
@@ -562,7 +569,7 @@ export const settingsSeed = {
     autoVerify: true,
     autoOpenGate: true,
     activeCamera: 'CAM-ENTRY-01',
-    region: 'BP',
+    region: 'ANY',
     workingHoursOnly: false,
   },
   system: {

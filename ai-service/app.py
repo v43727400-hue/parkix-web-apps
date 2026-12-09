@@ -33,7 +33,7 @@ ALLOWED_ORIGIN = os.getenv("ALLOWED_ORIGIN", "http://localhost:4000")
 app = FastAPI(
     title="Parkix Local ALPR Service",
     version="1.0.0",
-    description="Laptop-local YOLOv8n + EasyOCR inference for Indonesian BP license plates.",
+    description="Laptop-local YOLOv8n + EasyOCR inference for Indonesian XX XXXX XX license plates.",
 )
 app.add_middleware(
     CORSMiddleware,

@@ -17,7 +17,7 @@ function paletteFor(value = '') {
   return palettes[sum % palettes.length];
 }
 
-export default function VehicleThumb({ plate = 'BP 1234 AB', type = 'Car', className = '', showLabel = false }) {
+export default function VehicleThumb({ plate = 'BK 1234 AB', type = 'Car', className = '', showLabel = false }) {
   const uid = useId().replace(/:/g, '');
   const palette = useMemo(() => paletteFor(plate), [plate]);
 
@@ -64,7 +64,7 @@ export default function VehicleThumb({ plate = 'BP 1234 AB', type = 'Car', class
         <g opacity=".9">
           <rect x="31" y="62" width="31" height="10" rx="1.5" fill="#0b1220" />
           <text x="46.5" y="69.3" fontSize="4.6" fontFamily="JetBrains Mono, monospace" fontWeight="700" fill="#e2e8f0" textAnchor="middle">
-            BP ····
+            ID ····
           </text>
         </g>
         <g stroke="#f8fafc" strokeOpacity=".35" strokeWidth=".8">

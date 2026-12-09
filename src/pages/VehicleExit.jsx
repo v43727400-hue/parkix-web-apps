@@ -58,9 +58,9 @@ const PRESETS = [
 
 const CASES = {
   active: { plate: 'BP 6789 OP', rawText: 'BP6789OP', confidence: 97.6, result: 'valid' },
-  unmatched: { plate: 'BP 1357 ZX', rawText: 'BP1357ZX', confidence: 95.4, result: 'valid' },
+  unmatched: { plate: 'BL 42 QX', rawText: 'BL42QX', confidence: 95.4, result: 'valid' },
   low: { plate: 'BP 9012 UV', rawText: 'BP 9012 Uv', confidence: 78.8, result: 'low_confidence' },
-  invalid: { plate: 'BP 12A4 XZ', rawText: 'BP 12A4 XZ', confidence: 66.9, result: 'invalid_format' },
+  invalid: { plate: 'BK 12A4 XZ', rawText: 'BK 12A4 XZ', confidence: 66.9, result: 'invalid_format' },
 };
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -283,7 +283,7 @@ export default function VehicleExit() {
     { title: 'Vehicle captured at exit', done: Boolean(result) || isManual, active: phase === 'scanning' && scanStep < 2 },
     { title: 'Plate detected & recognized', done: Boolean(result), active: phase === 'scanning' && scanStep >= 2 },
     {
-      title: 'BP format & transaction matched',
+      title: 'Plate format & transaction matched',
       done: Boolean(selectedTransaction),
       error: phase === 'review' && Boolean(result) && !selectedTransaction,
     },
@@ -721,7 +721,7 @@ export default function VehicleExit() {
                 {plate && !validation.valid && (
                   <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
                     <p className="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700">
-                      <XCircle size={12} /> Invalid BP format — automatic exit blocked
+                      <XCircle size={12} /> Invalid plate format — automatic exit blocked
                     </p>
                     <p className="mt-0.5 text-[9px] text-rose-600/80">{validation.error}</p>
                   </div>

@@ -121,7 +121,7 @@ export default function Login() {
 
             <div className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] p-2.5 shadow-2xl backdrop-blur-sm">
               <CameraFeed
-                plate="BP 1234 AB"
+                plate="BK 7 QM"
                 cameraId="CAM-ENTRY-01"
                 cameraName="Gate Masuk A · Batam"
                 timestamp={now}
@@ -131,11 +131,11 @@ export default function Login() {
               />
               <div className="flex flex-col gap-3 px-2 pb-1 pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <LicensePlateDisplay plate="BP 1234 AB" size="md" />
+                  <LicensePlateDisplay plate="BK 7 QM" size="md" />
                   <div>
                     <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-park-300">
                       <CheckCircle2 size={12} />
-                      Valid · BP XXXX XX
+                      Valid · XX XXXX XX
                     </p>
                     <p className="mt-0.5 font-mono text-[9px] text-slate-500">Confidence 98.4% · 214 ms</p>
                   </div>
