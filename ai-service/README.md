@@ -9,7 +9,8 @@ and no Raspberry Pi are involved.
 1. **YOLOv8n** detects the license plate region and returns a bounding box.
 2. The plate image is cropped and upscaled.
 3. **EasyOCR** (Indonesian + English character support) reads the plate.
-4. The API layer validates the result against `^BP\s?\d{4}\s?[A-Z]{2}$`.
+4. The API layer validates the result against `^[A-Z]{2}\s?\d{1,4}\s?[A-Z]{2}$`
+   (any two-letter Indonesian region, 1-4 digits, two-letter suffix).
 
 ## Important: model weights
 
@@ -75,8 +76,8 @@ in `server/.env` and `ai-service/.env` to authenticate internal requests.
 
 ```json
 {
-  "plate": "BP 1234 AB",
-  "raw_text": "BP1234AB",
+  "plate": "BK 9184 TP",
+  "raw_text": "BK9184TP",
   "confidence": 97.8,
   "detection_confidence": 94.2,
   "box": [280.4, 240.1, 398.7, 279.6],
